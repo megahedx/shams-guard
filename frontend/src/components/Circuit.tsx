@@ -1,12 +1,12 @@
 // Custom SVG ESP32 circuit & protection schematic. Each lane is hover/click-selectable.
 import type { ReactNode } from 'react'
 
-const MUTE = '#475264'
-const DIM = '#5D687A'
-const FAINT = '#6C7789'
-const ACC = '#1D4ED8'
-const INK = '#12151C'
-const SUNK = '#F4F2EC'
+const MUTE = '#B5AE9F'
+const DIM = '#9C9586'
+const FAINT = '#8A8375'
+const ACC = '#14B8A6'
+const INK = '#F4EFE6'
+const SUNK = '#0F0E0B'
 
 export type PinId = '34' | '35' | '32' | '33' | '4' | '14' | '26' | '27' | '25' | '13' | '21' | '22'
 
@@ -183,8 +183,8 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
     <div className="-mx-1 overflow-x-auto px-1 pb-1">
     <svg viewBox="0 0 1160 668" className="block h-auto w-full min-w-[880px] select-none" role="img" aria-label="ESP32 protection schematic">
       {/* ESP32 module */}
-      <rect x={X0} y={70} width={X1 - X0} height={500} rx={6} fill="#F8F7F3" stroke="rgba(18,21,28,0.28)" strokeWidth={1.25} />
-      <rect x={X0 + 96} y={78} width={X1 - X0 - 110} height={26} rx={2} fill="none" stroke="rgba(18,21,28,0.2)" strokeDasharray="3 3" />
+      <rect x={X0} y={70} width={X1 - X0} height={500} rx={6} fill="#181612" stroke="rgba(244,239,230,0.18)" strokeWidth={1} />
+      <rect x={X0 + 96} y={78} width={X1 - X0 - 110} height={26} rx={2} fill="none" stroke="rgba(244,239,230,0.12)" strokeDasharray="3 3" />
       <text x={X0 + 96 + (X1 - X0 - 110) / 2} y={94} textAnchor="middle" fontSize={10.5} fill={FAINT} style={font}>
         PCB ANTENNA · keep-out
       </text>
@@ -196,7 +196,7 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
           240 MHz · 4 MB · Wi-Fi · TinyML INT8
         </text>
       </g>
-      <rect x={X0 + 14} y={104} width={8} height={280} rx={1} fill="rgba(29,78,216,0.14)" />
+      <rect x={X0 + 14} y={104} width={8} height={280} rx={1} fill="rgba(20,184,166,0.16)" />
       <text x={X0 + 18} y={244} textAnchor="middle" fontSize={10} fill={ACC} style={font} transform={`rotate(-90 ${X0 + 18} 244)`}>
         ADC1 only
       </text>
@@ -205,7 +205,7 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
         const x = p.side === 'L' ? X0 : X1
         return (
           <g key={p.id} onClick={() => onSel(p.id)} onMouseEnter={() => onHover(p.id)} onMouseLeave={() => onHover(null)} className="cursor-pointer">
-            <rect x={x - 5} y={p.y - 5} width={10} height={10} rx={1.5} fill={on ? ACC : '#FFFFFF'} stroke={on ? ACC : 'rgba(18,21,28,0.35)'} />
+            <rect x={x - 5} y={p.y - 5} width={10} height={10} rx={1.5} fill={on ? ACC : '#24211B'} stroke={on ? ACC : 'rgba(244,239,230,0.25)'} />
             <text x={p.side === 'L' ? x + 30 : x - 12} y={p.y - 1} textAnchor={p.side === 'L' ? 'start' : 'end'} fontSize={10.5} fill={on ? ACC : INK} fontWeight={600} style={font}>
               GPIO{p.id}
             </text>
@@ -470,7 +470,7 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
 
       {/* power entry note */}
       <g>
-        <rect x={470} y={590} width={670} height={62} rx={4} fill="#F8F7F3" stroke="rgba(18,21,28,0.16)" />
+        <rect x={470} y={590} width={670} height={62} rx={4} fill="#141310" stroke="rgba(244,239,230,0.1)" />
         <text x={484} y={609} fontSize={11} fill={FAINT} style={font} letterSpacing=".1em">
           POWER ENTRY
         </text>

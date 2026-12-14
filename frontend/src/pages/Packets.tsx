@@ -49,9 +49,9 @@ function JsonView({ text }: { text: string }) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)/gi, (m, str, colon, kw, n) => {
-      if (str) return colon ? `<span style="color:#94A3B8">${str}</span>${colon}` : `<span style="color:#1E293B">${str}</span>`
-      if (kw) return `<span style="color:#1D4ED8">${m}</span>`
-      if (n) return `<span style="color:#C2590A">${m}</span>`
+      if (str) return colon ? `<span style="color:#94A3B8">${str}</span>${colon}` : `<span style="color:#D6CFC2">${str}</span>`
+      if (kw) return `<span style="color:#14B8A6">${m}</span>`
+      if (n) return `<span style="color:#F59E0B">${m}</span>`
       return m
     })
   return <pre className="num overflow-x-auto rounded-[4px] border border-line bg-sunken p-3 text-[11.5px] leading-[1.6] whitespace-pre-wrap text-dim" dangerouslySetInnerHTML={{ __html: html }} />
@@ -136,7 +136,7 @@ export function Packets() {
       </div>
 
       {/* verdict distribution */}
-      <div className="mb-4 flex h-1.5 overflow-hidden rounded-full bg-black/[0.05]">
+      <div className="mb-4 flex h-1.5 overflow-hidden rounded-full bg-white/[0.045]">
         {VERDICTS.map((v) => (counts[v] ? <div key={v} className="h-full transition-[width] duration-500" style={{ width: `${((counts[v] ?? 0) / total) * 100}%`, background: toneColor[verdictTone(v)], opacity: v === 'ALLOW' ? 0.5 : 1 }} title={`${CATEGORY_LABEL[v]} ${counts[v]} — ${CATEGORY_HINT[v]}`} /> : null))}
       </div>
 
@@ -210,7 +210,7 @@ export function Packets() {
                     <tr
                       key={p.id + p.timestamp}
                       onClick={() => setSel(p)}
-                      className={cx('row-in num cursor-pointer border-b border-line/60 text-[11.5px] transition-colors hover:bg-black/[0.03]', sel?.id === p.id && 'bg-accent/[0.06]', flagged && 'bg-crit/[0.035]')}
+                      className={cx('row-in num cursor-pointer border-b border-line/60 text-[11.5px] transition-colors hover:bg-white/[0.03]', sel?.id === p.id && 'bg-accent/[0.06]', flagged && 'bg-crit/[0.035]')}
                     >
                       <td className="px-3 py-1.5 whitespace-nowrap text-dim">{hmsms(p.timestamp)}</td>
                       <td className="px-3 py-1.5 text-mute">{p.zone}</td>
@@ -245,7 +245,7 @@ export function Packets() {
             right={
               <div className="flex items-center gap-2">
                 <Badge tone={verdictTone(sel.verdict)}>{sel.verdict}</Badge>
-                <button onClick={() => setSel(null)} className="rounded p-1 text-dim hover:bg-black/[0.05] hover:text-ink" aria-label="Close">
+                <button onClick={() => setSel(null)} className="rounded p-1 text-dim hover:bg-white/[0.045] hover:text-ink" aria-label="Close">
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>

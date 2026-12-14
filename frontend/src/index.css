@@ -1,29 +1,29 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------ tokens
-   Swiss Daylight Engineering Instrument · warm alabaster drafting surface,
-   crisp white cards, architectural cobalt accent, Space Grotesk + IBM Plex Mono. */
+   Warm Matte Carbon Solar Console · true warm carbon-black (no blue-slate),
+   Space Grotesk + IBM Plex Mono, Phosphor Teal & Solar Gold accents. */
 @theme {
   --font-sans: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --color-base: #f2f0ea;
-  --color-panel: #ffffff;
-  --color-raised: #f8f7f3;
-  --color-sunken: #eae7df;
-  --color-line: rgb(18 21 28 / 0.11);
-  --color-line-strong: rgb(18 21 28 / 0.22);
-  --color-ink: #12151c;
-  --color-ink-2: #2b3240;
-  --color-mute: #475264;
-  --color-dim: #5d687a;
-  --color-faint: #6c7789;
+  --color-base: #0c0b09;
+  --color-panel: #141310;
+  --color-raised: #1c1a16;
+  --color-sunken: #0f0e0b;
+  --color-line: rgb(244 239 230 / 0.09);
+  --color-line-strong: rgb(244 239 230 / 0.17);
+  --color-ink: #f4efe6;
+  --color-ink-2: #d6cfc2;
+  --color-mute: #b5ae9f;
+  --color-dim: #9c9586;
+  --color-faint: #8a8375;
 
-  --color-accent: #1d4ed8;
-  --color-solar: #c2590a;
-  --color-ok: #047857;
-  --color-warn: #b45309;
-  --color-crit: #dc2626;
+  --color-accent: #14b8a6;
+  --color-solar: #f59e0b;
+  --color-ok: #22c55e;
+  --color-warn: #eab308;
+  --color-crit: #ef4444;
 
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 0.875rem;
@@ -45,11 +45,11 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: rgb(29 78 216 / 0.18);
+    background: rgb(20 184 166 / 0.28);
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(18 21 28 / 0.18) transparent;
+    scrollbar-color: rgb(244 239 230 / 0.14) transparent;
   }
   button {
     cursor: pointer;
@@ -81,8 +81,8 @@
 
 @utility hairline-grid {
   background-image:
-    linear-gradient(rgb(18 21 28 / 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(18 21 28 / 0.045) 1px, transparent 1px);
+    linear-gradient(rgb(244 239 230 / 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(244 239 230 / 0.028) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 

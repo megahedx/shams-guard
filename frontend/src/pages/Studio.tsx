@@ -95,7 +95,7 @@ export function Studio() {
               const eff = fm.effect(tick)
               const Icon = fm.icon
               return (
-                <div key={fm.id} className={cx('relative flex flex-col bg-panel p-4 transition-colors', on && 'bg-[#FEF3C7]')}>
+                <div key={fm.id} className={cx('relative flex flex-col bg-panel p-4 transition-colors', on && 'bg-[#211C10]')}>
                   {on && <span className="absolute inset-x-0 top-0 h-[2px] bg-warn" />}
                   <div className="flex items-start justify-between gap-2">
                     <Icon className={cx('h-4 w-4', on ? 'text-warn' : 'text-dim')} strokeWidth={1.75} />
@@ -105,7 +105,7 @@ export function Studio() {
                   <div className="mt-1 min-h-[30px] text-[11px] leading-snug text-dim">{fm.desc}</div>
                   <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5">
                     <span className="label-caps">{eff.label}</span>
-                    <span className="num text-[12px]" style={{ color: eff.tone ? toneColor[eff.tone] : '#12151C' }}>
+                    <span className="num text-[12px]" style={{ color: eff.tone ? toneColor[eff.tone] : '#F4EFE6' }}>
                       {eff.value}
                     </span>
                   </div>
@@ -239,7 +239,7 @@ function Climax({ tick, history, outcome, busy, onLaunch, onRearm }: { tick: Tic
         disabled={busy}
         className={cx(
           'group relative mt-4 flex w-full items-center gap-3 overflow-hidden rounded-md border px-4 py-3.5 text-left transition-colors disabled:opacity-60',
-          running ? 'border-line-strong bg-black/[0.035] hover:bg-black/[0.07]' : 'border-crit bg-crit/[0.12] hover:bg-crit/[0.2]',
+          running ? 'border-line-strong bg-white/[0.035] hover:bg-white/[0.065]' : 'border-crit bg-crit/[0.12] hover:bg-crit/[0.2]',
         )}
       >
         <Skull className={cx('h-5 w-5 shrink-0', running ? 'text-mute' : 'text-crit')} strokeWidth={1.75} />
@@ -266,7 +266,7 @@ function Climax({ tick, history, outcome, busy, onLaunch, onRearm }: { tick: Tic
               key={i}
               className={cx('h-2.5 w-5 rounded-[2px] border', phase === 'confirming' && i <= samples && 'blink')}
               style={{
-                borderColor: i <= samples ? (viol ? toneColor.crit : toneColor.warn) : 'rgba(18,21,28,0.18)',
+                borderColor: i <= samples ? (viol ? toneColor.crit : toneColor.warn) : 'rgba(244,239,230,0.14)',
                 background: i <= samples ? (viol ? toneColor.crit : toneColor.warn) : 'transparent',
               }}
             />
@@ -339,11 +339,11 @@ function ResidualChart({ history, sigma, revoked, revokedAt }: { history: Histor
     <div className="relative h-[110px] overflow-hidden rounded-[4px] border border-line bg-sunken">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
         <rect x={0} y={0} width={W} height={thrY} fill={toneColor.warn} opacity={0.04} />
-        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="rgba(18,21,28,0.16)" vectorEffect="non-scaling-stroke" />
+        <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="rgba(244,239,230,0.12)" vectorEffect="non-scaling-stroke" />
         <line x1={0} x2={W} y1={thrY} y2={thrY} stroke={toneColor.warn} strokeDasharray="5 4" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />
         {showNeg && <line x1={0} x2={W} y1={thrYNeg} y2={thrYNeg} stroke={toneColor.warn} strokeDasharray="5 4" strokeWidth={1} opacity={0.5} vectorEffect="non-scaling-stroke" />}
         {revokeIdx >= 0 && <rect x={x(revokeIdx)} y={0} width={W - x(revokeIdx)} height={H} fill={toneColor.crit} opacity={0.06} />}
-        <path d={line} fill="none" stroke="#334155" strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="#B5AE9F" strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         {revokeIdx >= 0 && <line x1={x(revokeIdx)} x2={x(revokeIdx)} y1={0} y2={H} stroke={toneColor.crit} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />}
       </svg>
       {/* sample markers as HTML so they stay round under the stretched viewBox */}
@@ -380,7 +380,7 @@ function ProofCell({ label, value, unit, tone }: { label: string; value: string;
 }
 
 function Step({ done, label, crit, ok, warn }: { done: boolean; label: string; crit?: boolean; ok?: boolean; warn?: boolean }) {
-  const col = !done ? '#64748B' : warn ? '#B45309' : crit ? '#DC2626' : ok ? '#047857' : '#1D4ED8'
+  const col = !done ? '#8A8375' : warn ? '#EAB308' : crit ? '#EF4444' : ok ? '#22C55E' : '#14B8A6'
   return (
     <div className="flex items-center gap-2.5 py-1">
       <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border" style={{ borderColor: col }}>

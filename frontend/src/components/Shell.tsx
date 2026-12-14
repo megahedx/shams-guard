@@ -76,9 +76,9 @@ function Logo() {
   return (
     <div className="flex items-center gap-2.5">
       <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r="6.5" fill="none" stroke="#1D4ED8" strokeWidth="2" />
-        <circle cx="16" cy="16" r="1.8" fill="#12151C" />
-        <path d="M16 2.5v5M16 24.5v5M2.5 16h5M24.5 16h5M6.4 6.4l3.4 3.4M22.2 22.2l3.4 3.4M6.4 25.6l3.4-3.4M22.2 9.8l3.4-3.4" stroke="#12151C" strokeWidth="1.6" strokeLinecap="round" opacity=".85" />
+        <circle cx="16" cy="16" r="6.5" fill="none" stroke="#14B8A6" strokeWidth="2" />
+        <circle cx="16" cy="16" r="1.8" fill="#F4EFE6" />
+        <path d="M16 2.5v5M16 24.5v5M2.5 16h5M24.5 16h5M6.4 6.4l3.4 3.4M22.2 22.2l3.4 3.4M6.4 25.6l3.4-3.4M22.2 9.8l3.4-3.4" stroke="#F4EFE6" strokeWidth="1.6" strokeLinecap="round" opacity=".85" />
       </svg>
       <div className="leading-none">
         <div className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
@@ -156,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 onClick={() => navigate(n.route)}
                 className={cx(
                   'group relative mx-2 mb-0.5 flex h-9 items-center gap-3 rounded-[5px] px-2.5 text-left text-[12.5px] transition-colors',
-                  active ? 'bg-raised text-ink' : 'text-mute hover:bg-black/[0.035] hover:text-ink-2',
+                  active ? 'bg-raised text-ink' : 'text-mute hover:bg-white/[0.035] hover:text-ink-2',
                 )}
                 title={n.label}
               >

@@ -100,7 +100,7 @@ export function Hardware() {
                 {PINS.map((p) => {
                   const on = sel === p.pin || hover === p.pin
                   return (
-                    <tr key={p.pin} onClick={() => setSel(p.pin)} onMouseEnter={() => setHover(p.pin)} onMouseLeave={() => setHover(null)} className={cx('cursor-pointer border-b border-line/60 text-[11.5px] transition-colors', on ? 'bg-accent/[0.06]' : 'hover:bg-black/[0.025]')}>
+                    <tr key={p.pin} onClick={() => setSel(p.pin)} onMouseEnter={() => setHover(p.pin)} onMouseLeave={() => setHover(null)} className={cx('cursor-pointer border-b border-line/60 text-[11.5px] transition-colors', on ? 'bg-accent/[0.06]' : 'hover:bg-white/[0.025]')}>
                       <td className={cx('num px-3 py-2 font-semibold', on ? 'text-accent' : 'text-ink')}>{p.pin}</td>
                       <td className="px-3 py-2 text-ink-2">{p.fn}</td>
                       <td className="num px-3 py-2 text-mute">{p.signal}</td>
@@ -218,19 +218,19 @@ function CalibrationCalc() {
           <Readout label="Calibrated" value={ok ? f(out, 2) : '—'} unit="V" tone="accent" />
         </div>
         <svg width={W} height={H} className="hidden sm:block">
-          <path d={`M26,${H - 16} H${W - 8} M26,${H - 16} V6`} stroke="rgba(18,21,28,0.18)" />
-          {ok && <line x1={sx(0)} y1={sy(offset)} x2={sx(4095)} y2={sy(gain * 4095 + offset)} stroke="#1D4ED8" strokeWidth={1.25} />}
+          <path d={`M26,${H - 16} H${W - 8} M26,${H - 16} V6`} stroke="rgba(244,239,230,0.14)" />
+          {ok && <line x1={sx(0)} y1={sy(offset)} x2={sx(4095)} y2={sy(gain * 4095 + offset)} stroke="#14B8A6" strokeWidth={1.25} />}
           {[
             [raw1, v1],
             [raw2, v2],
           ].map(([x, y], i) => (
-            <circle key={i} cx={sx(x)} cy={sy(y)} r={3.5} fill="#FFFFFF" stroke="#12151C" strokeWidth={1.5} />
+            <circle key={i} cx={sx(x)} cy={sy(y)} r={3.5} fill="#141310" stroke="#F4EFE6" strokeWidth={1.5} />
           ))}
-          {ok && <circle cx={sx(test)} cy={sy(out)} r={3.5} fill="#1D4ED8" />}
-          <text x={W - 8} y={H - 3} textAnchor="end" fontSize={10.5} fill="#64748B" fontFamily="var(--font-mono)">
+          {ok && <circle cx={sx(test)} cy={sy(out)} r={3.5} fill="#14B8A6" />}
+          <text x={W - 8} y={H - 3} textAnchor="end" fontSize={10.5} fill="#8A8375" fontFamily="var(--font-mono)">
             raw 0…4095
           </text>
-          <text x={2} y={12} fontSize={10.5} fill="#64748B" fontFamily="var(--font-mono)">
+          <text x={2} y={12} fontSize={10.5} fill="#8A8375" fontFamily="var(--font-mono)">
             V
           </text>
         </svg>

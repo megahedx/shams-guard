@@ -32,9 +32,9 @@ export function Overview() {
             bodyClass="p-3"
             right={
               <div className="hidden items-center gap-3 text-[10.5px] text-dim md:flex">
-                <Legend color="#F59E0B" label="P_pv" />
-                <Legend color="#38BDF8" label="P_batt" />
-                <Legend color="#CBD5E1" label="P_load" />
+                <Legend color="#C2590A" label="P_pv" />
+                <Legend color="#1D4ED8" label="P_batt" />
+                <Legend color="#334155" label="P_load" />
                 <Legend color="#64748B" label="P_loss" />
                 <Legend color="#64748B" label="telemetry" dashed />
               </div>
@@ -246,9 +246,9 @@ function ZoneAHero({ tick, history }: { tick: Tick; history: HistoryPoint[] }) {
                 timeOf={(r) => hms(r.t)}
                 formatY={(v) => v.toFixed(1)}
                 series={[
-                  { key: 'pv', label: 'P_pv', color: '#F59E0B', get: (r) => r.pPvKw, area: true },
-                  { key: 'batt', label: 'P_batt', color: '#38BDF8', get: (r) => r.pBattKw },
-                  { key: 'lrep', label: 'P_load reported', color: '#F1F5F9', get: (r) => r.pLoadReportedKw, width: 1.5 },
+                  { key: 'pv', label: 'P_pv', color: '#C2590A', get: (r) => r.pPvKw, area: true },
+                  { key: 'batt', label: 'P_batt', color: '#1D4ED8', get: (r) => r.pBattKw },
+                  { key: 'lrep', label: 'P_load reported', color: '#12151C', get: (r) => r.pLoadReportedKw, width: 1.5 },
                   { key: 'ltrue', label: 'P_load true', color: '#94A3B8', get: (r) => r.pLoadTrueKw, dashed: true, width: 1.25 },
                 ]}
               />
@@ -260,13 +260,13 @@ function ZoneAHero({ tick, history }: { tick: Tick; history: HistoryPoint[] }) {
                 height={210}
                 timeOf={(r) => hms(r.t)}
                 formatY={(v) => v.toFixed(0)}
-                hLines={[{ y: 70, label: 'T_trip 70 °C', color: '#F43F5E' }]}
-                band={{ lo: (r) => r.tInverterTwinC - 2.5, hi: (r) => r.tInverterTwinC + 2.5, color: '#38BDF8', label: 'twin ±2.5 °C' }}
+                hLines={[{ y: 70, label: 'T_trip 70 °C', color: '#DC2626' }]}
+                band={{ lo: (r) => r.tInverterTwinC - 2.5, hi: (r) => r.tInverterTwinC + 2.5, color: '#1D4ED8', label: 'twin ±2.5 °C' }}
                 series={[
-                  { key: 'twin', label: 'Twin', color: '#38BDF8', get: (r) => r.tInverterTwinC, dashed: true, width: 1.25, unit: '°C' },
-                  { key: 'tinv', label: 'T_inv', color: '#F1F5F9', get: (r) => r.tInverterC, width: 1.75, unit: '°C' },
+                  { key: 'twin', label: 'Twin', color: '#1D4ED8', get: (r) => r.tInverterTwinC, dashed: true, width: 1.25, unit: '°C' },
+                  { key: 'tinv', label: 'T_inv', color: '#12151C', get: (r) => r.tInverterC, width: 1.75, unit: '°C' },
                 ]}
-                rightSeries={[{ key: 'soc', label: 'SoC', color: '#34D399', get: (r) => r.socPct, axis: 'right', unit: '%', width: 1 }]}
+                rightSeries={[{ key: 'soc', label: 'SoC', color: '#047857', get: (r) => r.socPct, axis: 'right', unit: '%', width: 1 }]}
                 rightDomain={[0, 100]}
               />
             </div>

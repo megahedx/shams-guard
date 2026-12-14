@@ -186,21 +186,21 @@ export function TimeChart<R>({
           <svg width={W} height={H} className="block select-none" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
             {ticks.map((t) => (
               <g key={t}>
-                <line x1={padL} x2={W - padR} y1={Math.round(yL(t)) + 0.5} y2={Math.round(yL(t)) + 0.5} stroke="rgba(255,255,255,0.05)" />
+                <line x1={padL} x2={W - padR} y1={Math.round(yL(t)) + 0.5} y2={Math.round(yL(t)) + 0.5} stroke="rgba(18,21,28,0.08)" />
                 <text x={padL - 8} y={yL(t) + 3.5} textAnchor="end" className="num" fontSize="10" fill="#9AA8BA">
                   {formatY(t)}
                 </text>
               </g>
             ))}
             {rTicks.map((t) => (
-              <text key={'r' + t} x={W - padR + 8} y={yR(t) + 3.5} className="num" fontSize="10" fill="#8B9BB0">
+              <text key={'r' + t} x={W - padR + 8} y={yR(t) + 3.5} className="num" fontSize="10" fill="#64748B">
                 {formatRight(t)}
               </text>
             ))}
             {[0, 0.25, 0.5, 0.75, 1].map((p) => (
-              <line key={p} x1={Math.round(padL + p * iw) + 0.5} x2={Math.round(padL + p * iw) + 0.5} y1={padT} y2={padT + ih} stroke="rgba(255,255,255,0.03)" />
+              <line key={p} x1={Math.round(padL + p * iw) + 0.5} x2={Math.round(padL + p * iw) + 0.5} y1={padT} y2={padT + ih} stroke="rgba(18,21,28,0.05)" />
             ))}
-            <line x1={padL} x2={W - padR} y1={padT + ih + 0.5} y2={padT + ih + 0.5} stroke="rgba(255,255,255,0.12)" />
+            <line x1={padL} x2={W - padR} y1={padT + ih + 0.5} y2={padT + ih + 0.5} stroke="rgba(18,21,28,0.16)" />
             {bandPath && <path d={bandPath} fill={band!.color} opacity={0.13} />}
             {hLines.map((h) => (
               <g key={h.label}>
@@ -229,7 +229,7 @@ export function TimeChart<R>({
                 const v = s.get(rows[rows.length - 1])
                 if (!isFinite(v)) return null
                 const yy = s.axis === 'right' ? yR(v) : yL(v)
-                return <circle key={'h' + s.key} cx={x(rows.length - 1)} cy={yy} r={2.5} fill={s.color} stroke="#11161F" strokeWidth={1.5} />
+                return <circle key={'h' + s.key} cx={x(rows.length - 1)} cy={yy} r={2.5} fill={s.color} stroke="#FFFFFF" strokeWidth={1.5} />
               })}
             {hover != null && (
               <g>
@@ -237,16 +237,16 @@ export function TimeChart<R>({
                 {all.map((s) => {
                   const v = s.get(rows[hover])
                   if (!isFinite(v)) return null
-                  return <circle key={'c' + s.key} cx={x(hover)} cy={s.axis === 'right' ? yR(v) : yL(v)} r={3} fill={s.color} stroke="#11161F" strokeWidth={1.5} />
+                  return <circle key={'c' + s.key} cx={x(hover)} cy={s.axis === 'right' ? yR(v) : yL(v)} r={3} fill={s.color} stroke="#FFFFFF" strokeWidth={1.5} />
                 })}
               </g>
             )}
             {xLabel && (
-              <text x={padL} y={H - 4} fontSize="10.5" fill="#8B9BB0" className="num">
+              <text x={padL} y={H - 4} fontSize="10.5" fill="#64748B" className="num">
                 {xLabel}
               </text>
             )}
-            <text x={W - padR} y={H - 4} textAnchor="end" fontSize="10.5" fill="#8B9BB0" className="num">
+            <text x={W - padR} y={H - 4} textAnchor="end" fontSize="10.5" fill="#64748B" className="num">
               now
             </text>
           </svg>
@@ -256,7 +256,7 @@ export function TimeChart<R>({
   )
 }
 
-export function Sparkline({ values, color = '#38BDF8', height = 28, fill = true, className }: { values: number[]; color?: string; height?: number; fill?: boolean; className?: string }) {
+export function Sparkline({ values, color = '#1D4ED8', height = 28, fill = true, className }: { values: number[]; color?: string; height?: number; fill?: boolean; className?: string }) {
   const [ref, { w }] = useSize<HTMLDivElement>()
   const vs = values.filter(isFinite)
   const lo = Math.min(...vs)

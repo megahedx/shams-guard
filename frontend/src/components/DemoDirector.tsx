@@ -87,7 +87,7 @@ export function DemoDirector() {
           <Badge tone={mode === 'live' ? 'ok' : 'warn'} className="ml-auto">
             {mode === 'live' ? 'POST /api/demo/scenario' : 'LOCAL SIM'}
           </Badge>
-          <button onClick={() => setDirector(false)} className="rounded p-1 text-dim hover:bg-white/5 hover:text-ink" aria-label="Close">
+          <button onClick={() => setDirector(false)} className="rounded p-1 text-dim hover:bg-black/[0.05] hover:text-ink" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </header>

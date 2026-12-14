@@ -17,7 +17,7 @@ const toneText: Record<Tone, string> = {
   solar: 'text-solar',
 }
 const toneBadge: Record<Tone, string> = {
-  neutral: 'border-line-strong text-ink-2 bg-white/[0.02]',
+  neutral: 'border-line-strong text-ink-2 bg-black/[0.025]',
   accent: 'border-accent/30 text-accent bg-accent/[0.06]',
   ok: 'border-ok/30 text-ok bg-ok/[0.06]',
   warn: 'border-warn/35 text-warn bg-warn/[0.07]',
@@ -26,13 +26,13 @@ const toneBadge: Record<Tone, string> = {
   solar: 'border-solar/35 text-solar bg-solar/[0.06]',
 }
 export const toneColor: Record<Tone, string> = {
-  neutral: '#CBD5E1',
-  accent: '#38BDF8',
-  ok: '#34D399',
-  warn: '#FBBF24',
-  crit: '#F43F5E',
+  neutral: '#334155',
+  accent: '#1D4ED8',
+  ok: '#047857',
+  warn: '#B45309',
+  crit: '#DC2626',
   mute: '#9AA8BA',
-  solar: '#F59E0B',
+  solar: '#C2590A',
 }
 export const textTone = (t: Tone) => toneText[t]
 
@@ -145,8 +145,8 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md'; loading?: boolean; icon?: ReactNode }) {
   const v: Record<BtnVariant, string> = {
-    ghost: 'border-transparent text-mute hover:text-ink hover:bg-white/[0.04]',
-    outline: 'border-line-strong text-ink-2 hover:text-ink hover:border-white/25 hover:bg-white/[0.03]',
+    ghost: 'border-transparent text-mute hover:text-ink hover:bg-black/[0.05]',
+    outline: 'border-line-strong text-ink-2 hover:text-ink hover:border-black/25 hover:bg-black/[0.035]',
     solid: 'border-white/10 bg-raised text-ink hover:bg-[#1c2431]',
     accent: 'border-accent/40 bg-accent/[0.1] text-accent hover:bg-accent/[0.16]',
     danger: 'border-crit/40 text-crit hover:bg-crit/[0.08]',
@@ -173,7 +173,7 @@ export function Switch({ on, onChange, disabled, tone = 'accent', label }: { on:
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={cx('relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:opacity-40', on ? 'border-transparent' : 'border-line-strong bg-white/[0.04]')}
+      className={cx('relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:opacity-40', on ? 'border-transparent' : 'border-line-strong bg-black/[0.05]')}
       style={on ? { background: toneColor[tone] } : undefined}
     >
       <span className={cx('absolute h-3 w-3 rounded-full transition-transform duration-150', on ? 'translate-x-[16px] bg-base' : 'translate-x-[2px] bg-mute')} />
@@ -191,7 +191,7 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
           className={cx(
             'inline-flex items-center gap-1.5 rounded-[3px] font-medium transition-colors',
             size === 'sm' ? 'h-6 px-2 text-[11px]' : 'h-7 px-2.5 text-[12px]',
-            value === o.value ? 'bg-raised text-ink shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]' : 'text-dim hover:text-ink-2',
+            value === o.value ? 'bg-raised text-ink shadow-[inset_0_0_0_1px_rgba(18,21,28,0.12)]' : 'text-dim hover:text-ink-2',
           )}
         >
           {o.label}
@@ -206,7 +206,7 @@ export function Segmented<T extends string>({ value, options, onChange, size = '
 export function Meter({ value, tone = 'accent', className, marker }: { value: number; tone?: Tone; className?: string; marker?: number }) {
   const v = Math.max(0, Math.min(1, isFinite(value) ? value : 0))
   return (
-    <div className={cx('relative h-1 w-full overflow-hidden rounded-full bg-white/[0.06]', className)}>
+    <div className={cx('relative h-1 w-full overflow-hidden rounded-full bg-black/[0.07]', className)}>
       <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out" style={{ width: `${v * 100}%`, background: toneColor[tone] }} />
       {marker != null && <div className="absolute inset-y-[-2px] w-px bg-ink/70" style={{ left: `${Math.max(0, Math.min(1, marker)) * 100}%` }} />}
     </div>

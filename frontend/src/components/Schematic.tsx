@@ -5,21 +5,21 @@ import { f } from '../lib/format'
 import { cx } from './ui'
 
 const C = {
-  line: 'rgba(255,255,255,0.08)',
-  lineStrong: 'rgba(255,255,255,0.16)',
-  ink: '#F1F5F9',
-  ink2: '#CBD5E1',
-  mute: '#94A3B8',
-  dim: '#9AA8BA',
-  faint: '#8B9BB0',
-  accent: '#38BDF8',
-  solar: '#F59E0B',
-  ok: '#34D399',
-  warn: '#FBBF24',
-  crit: '#F43F5E',
-  panel: '#11161F',
-  raised: '#161C27',
-  sunken: '#0D1118',
+  line: 'rgba(18,21,28,0.14)',
+  lineStrong: 'rgba(18,21,28,0.28)',
+  ink: '#12151C',
+  ink2: '#2B3240',
+  mute: '#475264',
+  dim: '#5D687A',
+  faint: '#6C7789',
+  accent: '#1D4ED8',
+  solar: '#C2590A',
+  ok: '#047857',
+  warn: '#B45309',
+  crit: '#DC2626',
+  panel: '#FFFFFF',
+  raised: '#F8F7F3',
+  sunken: '#EAE7DF',
 }
 
 function Flow({ d, kw, color, reverse, max = 6 }: { d: string; kw: number; color: string; reverse?: boolean; max?: number }) {
@@ -85,7 +85,7 @@ function ZoneFrame({ x, y, w, h, code, title, sub, selected, alert, onClick }: {
   const stroke = alert ? C.crit : selected ? C.accent : C.line
   return (
     <g onClick={onClick} className="cursor-pointer">
-      <rect x={x} y={y} width={w} height={h} rx={6} fill={selected ? 'rgba(56,189,248,0.025)' : 'rgba(255,255,255,0.008)'} stroke={stroke} strokeOpacity={alert ? 0.8 : selected ? 0.55 : 1} strokeWidth={1} />
+      <rect x={x} y={y} width={w} height={h} rx={6} fill={selected ? 'rgba(29,78,216,0.04)' : 'rgba(18,21,28,0.015)'} stroke={stroke} strokeOpacity={alert ? 0.85 : selected ? 0.7 : 1} strokeWidth={1.25} />
       {/* corner ticks */}
       {[
         [x, y, 1, 1],
@@ -189,7 +189,7 @@ export function Schematic({ tick }: { tick: Tick }) {
           const lit = Math.min(1, zC.irradianceWm2 / 1000)
           return (
             <g key={i}>
-              <rect x={x} y={y} width={44} height={38} rx={2} fill={`rgba(56,189,248,${0.04 + lit * 0.12})`} stroke={C.lineStrong} />
+              <rect x={x} y={y} width={44} height={38} rx={2} fill={`rgba(29,78,216,${0.06 + lit * 0.16})`} stroke={C.lineStrong} />
               <path d={`M${x + 22},${y}V${y + 38}M${x},${y + 19}H${x + 44}`} stroke={C.line} />
               {soil > 0.15 && <rect x={x} y={y} width={44} height={38} rx={2} fill="url(#soil)" opacity={Math.min(0.9, soil * 1.8)} />}
             </g>

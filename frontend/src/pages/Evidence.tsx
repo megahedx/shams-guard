@@ -108,7 +108,7 @@ function Budgets({ tick }: { tick: Tick }) {
             <Readout label="p95" value={f(m.p95LatencyMs, 1)} unit="ms" size="md" tone={m.p95LatencyMs > 100 ? 'warn' : 'ok'} />
           </div>
           <div className="relative mt-2">
-            <Sparkline values={lat.current.p95} color="#38BDF8" height={30} />
+            <Sparkline values={lat.current.p95} color="#1D4ED8" height={30} />
           </div>
           <div className="mt-1 font-mono text-[10px] text-dim">REQ-NF-01 · p95 &lt; 100 ms</div>
         </div>
@@ -195,14 +195,14 @@ function MlPanel({ data, live, error, reload }: { data: MlMetrics; live: boolean
                 {row.map((c, j) => {
                   const v = cellVal(i, j)
                   const diag = i === j
-                  const bg = diag ? `rgba(56,189,248,${0.08 + v * 0.75})` : c > 0 ? `rgba(244,63,94,${Math.min(0.75, 0.1 + v * 3)})` : 'rgba(255,255,255,0.025)'
+                  const bg = diag ? `rgba(29,78,216,${0.08 + v * 0.75})` : c > 0 ? `rgba(220,38,38,${Math.min(0.75, 0.1 + v * 3)})` : 'rgba(18,21,28,0.04)'
                   return (
                     <div
                       key={j}
                       onMouseEnter={() => setHover([i, j])}
                       onMouseLeave={() => setHover(null)}
                       className={cx('num flex aspect-square items-center justify-center rounded-[2px] text-[10.5px] transition-shadow', hover?.[0] === i && hover?.[1] === j && 'ring-1 ring-ink/60')}
-                      style={{ background: bg, color: diag && v > 0.5 ? '#0A0D12' : c ? '#F1F5F9' : '#8B9BB0' }}
+                      style={{ background: bg, color: diag && v > 0.5 ? '#FFFFFF' : c ? '#12151C' : '#64748B' }}
                     >
                       {norm === 'row' ? (c ? f(v * 100, 0) : '·') : c}
                     </div>
@@ -236,7 +236,7 @@ function MlPanel({ data, live, error, reload }: { data: MlMetrics; live: boolean
                   {[c.precision, c.recall, c.f1].map((v, i) => (
                     <td key={i} className="py-1.5 pl-3">
                       <div className="flex items-center justify-end gap-2">
-                        <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-white/[0.06] xl:block">
+                        <div className="hidden h-1 w-12 overflow-hidden rounded-full bg-black/[0.07] xl:block">
                           <div className="h-full rounded-full" style={{ width: `${v * 100}%`, background: v >= 0.9 ? toneColor.accent : v >= 0.8 ? toneColor.warn : toneColor.crit }} />
                         </div>
                         <span className="num w-10 text-right text-[11px] text-ink">{f(v, 3)}</span>
@@ -291,7 +291,7 @@ function Rtm({ data, live, error, at }: { data: EvidenceT; live: boolean; error?
           <span className="num text-[22px] leading-none font-medium text-ok">{pass}</span>
           <span className="num text-[12px] text-dim">/ {rows.length} pass</span>
         </div>
-        <div className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+        <div className="flex h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.07]">
           <div className="h-full bg-ok" style={{ width: `${(pass / rows.length) * 100}%` }} />
           <div className="h-full bg-crit" style={{ width: `${(fail / rows.length) * 100}%` }} />
         </div>
@@ -361,7 +361,7 @@ function Bom({ rows, live, designed }: { rows: BomRow[]; live: boolean; designed
       </div>
       <div className="flex h-1.5">
         {Object.entries(byZone).map(([z, v], i) => (
-          <div key={z} title={`${z} ${int(v)} EGP`} style={{ width: `${(v / (total || 1)) * 100}%`, background: ['#38BDF8', '#CBD5E1', '#F59E0B', '#64748B', '#475569'][i % 5] }} />
+          <div key={z} title={`${z} ${int(v)} EGP`} style={{ width: `${(v / (total || 1)) * 100}%`, background: ['#1D4ED8', '#334155', '#C2590A', '#64748B', '#475569'][i % 5] }} />
         ))}
       </div>
       <div className="max-h-[380px] overflow-auto">

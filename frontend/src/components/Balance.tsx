@@ -4,7 +4,7 @@ import { f, signed } from '../lib/format'
 import { Eased, Sparkline } from './charts'
 import { Badge, cx, Panel } from './ui'
 
-const COL = { pv: '#F59E0B', batt: '#38BDF8', load: '#E2E8F0', loss: '#64748B', charge: '#0EA5E9' }
+const COL = { pv: '#C2590A', batt: '#1D4ED8', load: '#1E293B', loss: '#64748B', charge: '#2563EB' }
 
 function Seg({ w, color, label, striped }: { w: number; color: string; label?: string; striped?: boolean }) {
   if (w <= 0.001) return null
@@ -17,7 +17,7 @@ function Seg({ w, color, label, striped }: { w: number; color: string; label?: s
         opacity: striped ? 1 : 0.85,
       }}
     >
-      {label && w > 0.12 && <span className="absolute inset-0 flex items-center px-1.5 font-mono text-[10.5px] font-semibold text-[#0A0D12]">{label}</span>}
+      {label && w > 0.12 && <span className="absolute inset-0 flex items-center px-1.5 font-mono text-[10.5px] font-semibold text-[#FFFFFF]">{label}</span>}
     </div>
   )
 }
@@ -59,7 +59,7 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
         <Op>+</Op>
         <Term name="P_batt" v={b.pBattKw} color={COL.batt} />
         <Op>=</Op>
-        <Term name="P_load" v={b.pLoadReportedKw} color={viol ? '#F43F5E' : COL.load} />
+        <Term name="P_load" v={b.pLoadReportedKw} color={viol ? '#DC2626' : COL.load} />
         <Op>+</Op>
         <Term name="P_loss" v={b.pLossKw} color={COL.loss} />
       </div>
@@ -72,7 +72,7 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
             k: 'DEMAND',
             total: demand,
             segs: [
-              { w: b.pLoadReportedKw, c: viol ? '#F43F5E' : COL.load, l: 'LOAD' },
+              { w: b.pLoadReportedKw, c: viol ? '#DC2626' : COL.load, l: 'LOAD' },
               { w: b.pLossKw, c: COL.loss, l: 'LOSS' },
               { w: charge, c: COL.charge, l: 'CHG', s: true },
             ],
@@ -80,7 +80,7 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
         ].map((row) => (
           <div key={row.k} className="flex items-center gap-3">
             <span className="label-caps w-14 shrink-0">{row.k}</span>
-            <div className="relative flex h-4 flex-1 overflow-hidden rounded-[3px] bg-white/[0.04]">
+            <div className="relative flex h-4 flex-1 overflow-hidden rounded-[3px] bg-black/[0.05]">
               <div className="flex h-full" style={{ width: `${(row.total / scale) * 100}%` }}>
                 {row.segs.map((s) => (
                   <Seg key={s.l} w={row.total > 0 ? s.w / row.total : 0} color={s.c} label={s.l} striped={'s' in s} />
@@ -104,16 +104,16 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
         </div>
         <div className="relative mt-3 h-7">
           {/* track */}
-          <div className="absolute inset-x-0 top-3 h-1 rounded-full bg-white/[0.06]" />
+          <div className="absolute inset-x-0 top-3 h-1 rounded-full bg-black/[0.07]" />
           {/* nominal 3σ window */}
           <div className="absolute top-2.5 h-2 rounded-[2px] bg-ok/20 ring-1 ring-ok/30" style={{ left: `${pos(-sigma)}%`, width: `${pos(sigma) - pos(-sigma)}%` }} />
           {/* violation zones */}
-          <div className="absolute top-3 left-0 h-1 rounded-l-full" style={{ width: `${pos(-sigma)}%`, background: viol && b.residualKw < 0 ? '#F43F5E' : 'rgba(244,63,94,0.18)' }} />
-          <div className="absolute top-3 right-0 h-1 rounded-r-full" style={{ width: `${100 - pos(sigma)}%`, background: viol && b.residualKw > 0 ? '#F43F5E' : 'rgba(244,63,94,0.18)' }} />
+          <div className="absolute top-3 left-0 h-1 rounded-l-full" style={{ width: `${pos(-sigma)}%`, background: viol && b.residualKw < 0 ? '#DC2626' : 'rgba(220,38,38,0.18)' }} />
+          <div className="absolute top-3 right-0 h-1 rounded-r-full" style={{ width: `${100 - pos(sigma)}%`, background: viol && b.residualKw > 0 ? '#DC2626' : 'rgba(220,38,38,0.18)' }} />
           {/* ticks */}
           {[-3, -2, -1, 0, 1, 2, 3].map((t) => (
             <div key={t} className="absolute top-5 -translate-x-1/2 text-center" style={{ left: `${pos(t)}%` }}>
-              <div className="mx-auto h-1 w-px bg-white/20" />
+              <div className="mx-auto h-1 w-px bg-black/20" />
               <div className="num mt-0.5 text-[10.5px] text-faint">{t === 0 ? '0' : signed(t, 0)}</div>
             </div>
           ))}
@@ -124,7 +124,7 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
           ))}
           {/* needle */}
           <div className="absolute top-0.5 -translate-x-1/2 transition-[left] duration-500 ease-out" style={{ left: `${pos(b.residualKw)}%` }}>
-            <div className={cx('h-5 w-[3px] rounded-full', viol ? 'bg-crit shadow-[0_0_12px_#F43F5E]' : 'bg-ink')} />
+            <div className={cx('h-5 w-[3px] rounded-full', viol ? 'bg-crit shadow-[0_0_12px_#DC2626]' : 'bg-ink')} />
           </div>
         </div>
         <div className="mt-4 flex items-center justify-between font-mono text-[10.5px] text-dim">
@@ -146,7 +146,7 @@ export function BalancePanel({ tick, history, rubric }: { tick: Tick; history: H
             </span>
           )}
         </div>
-        <Sparkline values={history.map((h) => h.residualKw)} color={viol ? '#F43F5E' : '#34D399'} height={34} />
+        <Sparkline values={history.map((h) => h.residualKw)} color={viol ? '#DC2626' : '#047857'} height={34} />
       </div>
     </Panel>
   )

@@ -87,6 +87,21 @@ struct TelemetryRec {
   TinyMlClass mlClass;
   float mlConf;
   uint32_t mlUs;
+
+  void printJson(size_t bufferedCount, bool backfill) const {
+    Serial.printf(
+      "{\"topic\":\"shams/zA/inv01/telemetry\",\"seq\":%u,\"batteryV\":%.2f,\"batteryI\":%.2f,"
+      "\"socPct\":%.1f,\"pBattKw\":%.2f,\"tInverterC\":%.1f,\"tAmbientC\":%.1f,\"humidityPct\":%.1f,"
+      "\"loadRelay\":%s,\"chargeRelay\":%s,\"fanDutyPct\":%u,\"fsm\":\"%s\","
+      "\"tinymlClass\":\"%s\",\"tinymlConfidence\":%.2f,\"tinymlLatencyUs\":%u,"
+      "\"bufferedCount\":%u,\"backfill\":%s}\n",
+      seq, battV, battI, socPct, pBattKw,
+      isnan(tInvC) ? -999.0f : tInvC, tAmbC, humPct,
+      loadRelay ? "true" : "false", chgRelay ? "true" : "false",
+      fanPct, fsmStr(fsm), mlStr(mlClass), mlConf, mlUs,
+      (unsigned)bufferedCount, backfill ? "true" : "false"
+    );
+  }
 };
 
 struct RingBuffer {
@@ -249,21 +264,6 @@ void sampleAndControl(uint32_t now) {
 #endif
 }
 
-static void printTelemetryJson(const TelemetryRec& r, bool backfill) {
-  Serial.printf(
-    "{\"topic\":\"shams/zA/inv01/telemetry\",\"seq\":%u,\"batteryV\":%.2f,\"batteryI\":%.2f,"
-    "\"socPct\":%.1f,\"pBattKw\":%.2f,\"tInverterC\":%.1f,\"tAmbientC\":%.1f,\"humidityPct\":%.1f,"
-    "\"loadRelay\":%s,\"chargeRelay\":%s,\"fanDutyPct\":%u,\"fsm\":\"%s\","
-    "\"tinymlClass\":\"%s\",\"tinymlConfidence\":%.2f,\"tinymlLatencyUs\":%u,"
-    "\"bufferedCount\":%u,\"backfill\":%s}\n",
-    r.seq, r.battV, r.battI, r.socPct, r.pBattKw,
-    isnan(r.tInvC) ? -999.0f : r.tInvC, r.tAmbC, r.humPct,
-    r.loadRelay ? "true" : "false", r.chgRelay ? "true" : "false",
-    r.fanPct, fsmStr(r.fsm), mlStr(r.mlClass), r.mlConf, r.mlUs,
-    (unsigned)g_ring.count, backfill ? "true" : "false"
-  );
-}
-
 void emitTelemetry() {
   TelemetryRec rec{
     ++g_seq, g_battV, g_battI, g_soc, g_pBattKw, g_tInvC, g_tAmbC, g_humPct,
@@ -273,9 +273,9 @@ void emitTelemetry() {
   if (WiFi.status() == WL_CONNECTED) {
     TelemetryRec oldRec;
     while (g_ring.pop(oldRec)) {
-      printTelemetryJson(oldRec, true);
+      oldRec.printJson(g_ring.count, true);
     }
-    printTelemetryJson(rec, false);
+    rec.printJson(g_ring.count, false);
   } else {
     g_ring.push(rec);
     Serial.printf("[OFFLINE] Buffered seq=%u (ring=%u/%u) | Local FSM=%s | Relay=%s\n",

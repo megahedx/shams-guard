@@ -89,24 +89,28 @@ struct TelemetryRec {
   uint32_t mlUs;
 };
 
-constexpr size_t RING_CAP = 32;
-TelemetryRec g_ring[RING_CAP];
-size_t g_ringHead = 0, g_ringTail = 0, g_ringCount = 0;
+struct RingBuffer {
+  static constexpr size_t CAP = 32;
+  TelemetryRec buf[CAP];
+  size_t head = 0, tail = 0, count = 0;
 
-void ringPush(const TelemetryRec& r) {
-  g_ring[g_ringHead] = r;
-  g_ringHead = (g_ringHead + 1) % RING_CAP;
-  if (g_ringCount < RING_CAP) g_ringCount++;
-  else g_ringTail = (g_ringTail + 1) % RING_CAP;
-}
+  void push(const TelemetryRec& r) {
+    buf[head] = r;
+    head = (head + 1) % CAP;
+    if (count < CAP) count++;
+    else tail = (tail + 1) % CAP;
+  }
 
-bool ringPop(TelemetryRec& out) {
-  if (g_ringCount == 0) return false;
-  out = g_ring[g_ringTail];
-  g_ringTail = (g_ringTail + 1) % RING_CAP;
-  g_ringCount--;
-  return true;
-}
+  bool pop(TelemetryRec& out) {
+    if (count == 0) return false;
+    out = buf[tail];
+    tail = (tail + 1) % CAP;
+    count--;
+    return true;
+  }
+};
+
+RingBuffer g_ring;
 
 // ---------------- Peripherals & State ----------------
 DHT dht(PIN_DHT22, DHT22);
@@ -238,10 +242,14 @@ void sampleAndControl(uint32_t now) {
   digitalWrite(PIN_RELAY_LOAD, g_loadRelay ? HIGH : LOW);
   digitalWrite(PIN_RELAY_CHG,  g_chgRelay  ? HIGH : LOW);
   digitalWrite(PIN_BUZZER,     g_buzzer    ? HIGH : LOW);
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWrite(PIN_FAN_PWM, (g_fanDuty * 255) / 100);
+#else
   ledcWrite(0, (g_fanDuty * 255) / 100);
+#endif
 }
 
-void printTelemetryJson(const TelemetryRec& r, bool backfill) {
+static void printTelemetryJson(const TelemetryRec& r, bool backfill) {
   Serial.printf(
     "{\"topic\":\"shams/zA/inv01/telemetry\",\"seq\":%u,\"batteryV\":%.2f,\"batteryI\":%.2f,"
     "\"socPct\":%.1f,\"pBattKw\":%.2f,\"tInverterC\":%.1f,\"tAmbientC\":%.1f,\"humidityPct\":%.1f,"
@@ -252,7 +260,7 @@ void printTelemetryJson(const TelemetryRec& r, bool backfill) {
     isnan(r.tInvC) ? -999.0f : r.tInvC, r.tAmbC, r.humPct,
     r.loadRelay ? "true" : "false", r.chgRelay ? "true" : "false",
     r.fanPct, fsmStr(r.fsm), mlStr(r.mlClass), r.mlConf, r.mlUs,
-    (unsigned)g_ringCount, backfill ? "true" : "false"
+    (unsigned)g_ring.count, backfill ? "true" : "false"
   );
 }
 
@@ -264,14 +272,14 @@ void emitTelemetry() {
 
   if (WiFi.status() == WL_CONNECTED) {
     TelemetryRec oldRec;
-    while (ringPop(oldRec)) {
+    while (g_ring.pop(oldRec)) {
       printTelemetryJson(oldRec, true);
     }
     printTelemetryJson(rec, false);
   } else {
-    ringPush(rec);
+    g_ring.push(rec);
     Serial.printf("[OFFLINE] Buffered seq=%u (ring=%u/%u) | Local FSM=%s | Relay=%s\n",
-                  rec.seq, (unsigned)g_ringCount, (unsigned)RING_CAP,
+                  rec.seq, (unsigned)g_ring.count, (unsigned)RingBuffer::CAP,
                   fsmStr(g_state), g_loadRelay ? "CLOSED" : "OPEN");
   }
 }
@@ -305,9 +313,14 @@ void setup() {
   digitalWrite(PIN_RELAY_CHG, LOW);
   digitalWrite(PIN_BUZZER, LOW);
 
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttach(PIN_FAN_PWM, 25000, 8);
+  ledcWrite(PIN_FAN_PWM, 0);
+#else
   ledcSetup(0, 25000, 8);
   ledcAttachPin(PIN_FAN_PWM, 0);
   ledcWrite(0, 0);
+#endif
 
   dht.begin();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
@@ -320,8 +333,18 @@ void setup() {
     oled.display();
   }
 
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t wdtCfg = {
+    .timeout_ms = 8000,
+    .idle_core_mask = 0,
+    .trigger_panic = true
+  };
+  esp_task_wdt_reconfigure(&wdtCfg);
+  esp_task_wdt_add(nullptr);
+#else
   esp_task_wdt_init(8, true);
   esp_task_wdt_add(nullptr);
+#endif
 
   WiFi.mode(WIFI_STA);
   WiFi.begin("Wokwi-GUEST", "", 6);

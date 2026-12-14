@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Activity, Clapperboard, Cpu, FileCheck2, LayoutDashboard, RotateCcw, ScanSearch, ShieldAlert, Terminal } from 'lucide-react'
+import { type ReactNode } from 'react'
+import { Activity, Clapperboard, Cpu, FileCheck2, LayoutDashboard, RotateCcw, ScanSearch, ShieldAlert } from 'lucide-react'
 import { useLive } from '../lib/store'
 import { useUi, type Route } from '../lib/ui'
 import { API_LABEL } from '../lib/api'
@@ -25,23 +25,11 @@ export function useConnection(): { label: string; tone: Tone; detail: string } {
 
 function ConnectionPill() {
   const c = useConnection()
-  const { lastFrameAt } = useLive()
-  const [now, setNow] = useState(Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(t)
-  }, [])
-  const age = lastFrameAt ? (now - lastFrameAt) / 1000 : NaN
+  const short = c.label === 'LIVE BACKEND' ? 'Live' : c.label === 'LOCAL FALLBACK' ? 'Simulated' : c.label === 'BROKER OFFLINE' ? 'Broker down' : 'Connecting'
   return (
-    <div className="group relative flex h-8 items-center gap-2.5 rounded-[5px] border px-2.5" style={{ borderColor: toneColor[c.tone] + '55', background: toneColor[c.tone] + '0d' }}>
-      <span className="relative inline-flex h-2 w-2">
-        {c.tone !== 'mute' && <span className="absolute inset-0 animate-ping rounded-full opacity-50" style={{ background: toneColor[c.tone] }} />}
-        <span className="relative h-2 w-2 rounded-full" style={{ background: toneColor[c.tone] }} />
-      </span>
-      <span className="font-mono text-[11px] font-semibold tracking-[0.08em]" style={{ color: toneColor[c.tone] }}>
-        {c.label}
-      </span>
-      <span className="num hidden text-[10.5px] text-dim sm:inline">{isFinite(age) ? `${age.toFixed(1)}s` : '—'}</span>
+    <div className="group relative flex h-8 items-center gap-2 rounded-[5px] border border-line bg-panel px-2.5">
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: toneColor[c.tone] }} />
+      <span className="font-mono text-[11px] font-medium text-ink-2">{short}</span>
       <div className="pointer-events-none absolute top-full right-0 z-50 mt-2 w-72 rounded-md border border-line-strong bg-raised p-3 opacity-0 shadow-2xl transition-opacity group-hover:opacity-100">
         <div className="label-caps mb-1">Data source</div>
         <div className="text-[12px] text-ink-2">{c.detail}</div>
@@ -74,41 +62,12 @@ function Clock() {
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r="6.5" fill="none" stroke="#14B8A6" strokeWidth="2" />
-        <circle cx="16" cy="16" r="1.8" fill="#F4EFE6" />
-        <path d="M16 2.5v5M16 24.5v5M2.5 16h5M24.5 16h5M6.4 6.4l3.4 3.4M22.2 22.2l3.4 3.4M6.4 25.6l3.4-3.4M22.2 9.8l3.4-3.4" stroke="#F4EFE6" strokeWidth="1.6" strokeLinecap="round" opacity=".85" />
-      </svg>
-      <div className="leading-none">
-        <div className="text-[13.5px] font-semibold tracking-[-0.01em] text-ink">
-          SHAMS<span className="text-dim">-</span>Guard
-        </div>
-        <div className="mt-[3px] font-mono text-[10.5px] tracking-[0.14em] text-dim uppercase">Microgrid Mission Control</div>
-      </div>
+    <div className="flex items-center gap-2.5 pr-1">
+      <span className="h-4 w-[3px] rounded-full bg-solar" aria-hidden />
+      <span className="text-[14px] font-semibold tracking-[0.06em] text-ink">
+        SHAMS<span className="font-normal text-dim">·GUARD</span>
+      </span>
     </div>
-  )
-}
-
-function ConsoleTicker() {
-  const { log, frames } = useLive()
-  const last = log[0]
-  const tone: Record<string, string> = { info: 'text-ink-2', ok: 'text-ok', warn: 'text-warn', crit: 'text-crit' }
-  return (
-    <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-line bg-sunken px-4 font-mono text-[10.5px]">
-      <Terminal className="h-3 w-3 text-dim" />
-      {last ? (
-        <span key={last.id} className="slide-in flex min-w-0 items-center gap-2">
-          <span className="text-faint">{hms(last.ts)}</span>
-          <span className="text-dim">[{last.source}]</span>
-          <span className={cx('truncate', tone[last.level])}>{last.text}</span>
-        </span>
-      ) : (
-        <span className="text-dim">operator console idle</span>
-      )}
-      <span className="ml-auto hidden shrink-0 text-faint md:inline">frames {frames.toLocaleString()}</span>
-      <span className="hidden shrink-0 text-faint md:inline">AI 411 · Delta University</span>
-    </footer>
   )
 }
 
@@ -193,7 +152,6 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="mx-auto max-w-[1680px] p-4 lg:p-5">{children}</div>
         </main>
       </div>
-      <ConsoleTicker />
       <DemoDirector />
     </div>
   )

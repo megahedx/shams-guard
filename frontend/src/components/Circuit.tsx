@@ -184,9 +184,9 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
     <svg viewBox="0 0 1160 668" className="block h-auto w-full min-w-[880px] select-none" role="img" aria-label="ESP32 protection schematic">
       {/* ESP32 module */}
       <rect x={X0} y={70} width={X1 - X0} height={500} rx={6} fill="#181612" stroke="rgba(244,239,230,0.18)" strokeWidth={1} />
-      <rect x={X0 + 96} y={78} width={X1 - X0 - 110} height={26} rx={2} fill="none" stroke="rgba(244,239,230,0.12)" strokeDasharray="3 3" />
-      <text x={X0 + 96 + (X1 - X0 - 110) / 2} y={94} textAnchor="middle" fontSize={10.5} fill={FAINT} style={font}>
-        PCB ANTENNA · keep-out
+      <rect x={X0 + 46} y={78} width={X1 - X0 - 58} height={22} rx={2} fill="none" stroke="rgba(244,239,230,0.12)" strokeDasharray="3 3" />
+      <text x={X0 + 46 + (X1 - X0 - 58) / 2} y={92.5} textAnchor="middle" fontSize={9.5} fill={FAINT} style={font}>
+        PCB ANTENNA · KEEP-OUT
       </text>
       <g transform={`translate(${(X0 + X1) / 2 - 4},330) rotate(-90)`}>
         <text x={0} y={0} textAnchor="middle" fontSize={13} fill={INK} fontWeight={600} style={font} letterSpacing=".04em">
@@ -224,29 +224,29 @@ export function CircuitSchematic({ sel, hover, onSel, onHover }: { sel: PinId | 
         {(c) => (
           <>
             <Term x={40} y={112} label="" c={c} />
-            <text x={20} y={92} fontSize={11} fill={MUTE} style={font}>
-              BATT+ 48–60 V
+            <text x={16} y={92} fontSize={10.5} fill={MUTE} style={font}>
+              BATT+ 48–60V
             </text>
-            <W d="M44,112 H90" c={c} />
-            <RH x={90} y={112} len={60} label="R1 100k 0.1%" c={c} />
-            <W d="M150,112 H330" c={c} />
+            <W d="M44,112 H102" c={c} />
+            <RH x={102} y={112} len={56} label="R1 100k" c={c} />
+            <W d="M158,112 H330" c={c} />
             <Dot x={190} y={112} c={c} />
             <RV x={190} y={112} len={30} c={c} />
             <Gnd x={190} y={142} c={c} />
-            <text x={198} y={133} fontSize={11} fill={DIM} style={font}>
+            <text x={200} y={133} fontSize={10.5} fill={DIM} style={font}>
               R2 5k6
             </text>
-            <Dot x={270} y={112} c={c} />
-            <Cap x={270} y={112} len={30} c={c} />
-            <Gnd x={270} y={142} c={c} />
-            <text x={278} y={133} fontSize={11} fill={DIM} style={font}>
+            <Dot x={274} y={112} c={c} />
+            <Cap x={274} y={112} len={30} c={c} />
+            <Gnd x={274} y={142} c={c} />
+            <text x={286} y={133} fontSize={10.5} fill={DIM} style={font}>
               100n
             </text>
-            <Dot x={340} y={112} c={c} />
+            <Dot x={346} y={112} c={c} />
             <W d="M330,112 H470" c={c} />
-            <DV x={340} y={112} len={30} c={c} tvs />
-            <Gnd x={340} y={142} c={c} />
-            <text x={350} y={133} fontSize={11} fill={DIM} style={font}>
+            <DV x={346} y={112} len={30} c={c} tvs />
+            <Gnd x={346} y={142} c={c} />
+            <text x={358} y={133} fontSize={10.5} fill={DIM} style={font}>
               TVS 3V3
             </text>
           </>

@@ -89,11 +89,11 @@
 /* --------------------------------------------------------- power-flow motion */
 @keyframes flow {
   to {
-    stroke-dashoffset: -28;
+    stroke-dashoffset: -36;
   }
 }
 .flow-line {
-  stroke-dasharray: 2 12;
+  stroke-dasharray: 10 26;
   stroke-linecap: round;
   animation: flow linear infinite;
 }

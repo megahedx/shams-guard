@@ -25,13 +25,23 @@ const C = {
 function Flow({ d, kw, color, reverse, max = 6 }: { d: string; kw: number; color: string; reverse?: boolean; max?: number }) {
   const mag = Math.abs(kw)
   const live = mag > 0.02
-  const w = 1.5 + 4.5 * Math.min(1, mag / max)
-  const dur = Math.max(0.35, 2.6 - mag * 0.38)
+  const w = 1.5 + 1.5 * Math.min(1, mag / max)
+  const dur = Math.max(0.55, 2.2 - mag * 0.25)
   return (
     <g>
-      <path d={d} fill="none" stroke={C.lineStrong} strokeWidth={w + 3} strokeLinecap="round" strokeLinejoin="round" opacity={0.35} />
-      <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={live ? 0.28 : 0.08} />
-      {live && <path d={d} fill="none" stroke={color} strokeWidth={Math.max(1.5, w - 0.5)} strokeLinejoin="round" className={cx('flow-line', reverse && 'reverse')} style={{ animationDuration: `${dur}s` }} />}
+      <path d={d} fill="none" stroke={color} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={live ? 0.22 : 0.08} />
+      {live && (
+        <path
+          d={d}
+          fill="none"
+          stroke={color}
+          strokeWidth={w}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={cx('flow-line', reverse && 'reverse')}
+          style={{ animationDuration: `${dur}s` }}
+        />
+      )}
     </g>
   )
 }
@@ -58,9 +68,7 @@ function NodeGlyph({ x, y, id, proto, status, sub, hmac, end }: { x: number; y: 
   const col = off ? C.faint : status === 'online' ? C.ok : status === 'degraded' ? C.crit : C.warn
   return (
     <g transform={`translate(${x},${y})`} opacity={off ? 0.6 : 1}>
-      {!off && <circle r={7} fill={col} className="pulse-ring" />}
-      <circle r={6} fill={C.panel} stroke={col} strokeWidth={1.5} />
-      <circle r={2.4} fill={col} />
+      <circle r={4} fill={col} />
       <text x={tx} y={-2} textAnchor={anchor} fontSize={11} fill={off ? C.dim : C.ink} fontFamily="var(--font-mono)" fontWeight={600} textDecoration={off ? 'line-through' : undefined}>
         {id}
       </text>
@@ -287,7 +295,6 @@ export function Schematic({ tick }: { tick: Tick }) {
       {/* ---------------------------------------------------- Zone B content */}
       <g>
         <circle cx={832} cy={222} r={26} fill={C.sunken} stroke={spoof ? C.crit : C.lineStrong} strokeWidth={spoof ? 1.5 : 1} />
-        {spoof && <circle cx={832} cy={222} r={27} fill="none" stroke={C.crit} className="pulse-ring" />}
         <text x={832} y={219} fontSize={10.5} textAnchor="middle" fill={C.dim} fontFamily="var(--font-mono)">
           kWh
         </text>
@@ -324,9 +331,6 @@ export function Schematic({ tick }: { tick: Tick }) {
         <Chip x={776} y={392} label="PF" value={f(zB.powerFactor, 2)} color={C.mute} w={156} />
       </g>
 
-      {/* flow labels */}
-      <Chip x={250} y={350} label="P_pv →" value={`${f(zC.pPvKw)} kW`} color={C.solar} w={110} />
-      <Chip x={762} y={190} label="P_load" value={`${f(pLoadTrue)}`} color={spoof ? C.crit : C.ink2} w={84} anchor="middle" />
     </svg>
     </div>
   )

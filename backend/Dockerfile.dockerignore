@@ -1,0 +1,5 @@
+*
+!backend/
+!ml/
+!requirements.txt
+**/__pycache__

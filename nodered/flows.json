@@ -1,0 +1,299 @@
+[
+  {
+    "id": "guard",
+    "type": "tab",
+    "label": "SHAMS Guard"
+  },
+  {
+    "id": "coap",
+    "type": "coap-server",
+    "port": "5683",
+    "name": "Meter CON"
+  },
+  {
+    "id": "tls",
+    "type": "tls-config",
+    "ca": "/certs/ca.crt",
+    "verifyservercert": true,
+    "servername": "mosquitto",
+    "cert": "",
+    "key": "",
+    "alpnprotocol": ""
+  },
+  {
+    "id": "edge_nodered",
+    "type": "mqtt-broker",
+    "name": "MQTT edge_nodered",
+    "broker": "mosquitto",
+    "port": "8883",
+    "tls": "tls",
+    "usetls": true,
+    "clientid": "nr-edge_nodered",
+    "protocolVersion": "5",
+    "autoConnect": true,
+    "cleansession": true,
+    "keepalive": "60"
+  },
+  {
+    "id": "zB_gw",
+    "type": "mqtt-broker",
+    "name": "MQTT zB_gw",
+    "broker": "mosquitto",
+    "port": "8883",
+    "tls": "tls",
+    "usetls": true,
+    "clientid": "nr-zB_gw",
+    "protocolVersion": "5",
+    "autoConnect": true,
+    "cleansession": true,
+    "keepalive": "60"
+  },
+  {
+    "id": "zC_lns",
+    "type": "mqtt-broker",
+    "name": "MQTT zC_lns",
+    "broker": "mosquitto",
+    "port": "8883",
+    "tls": "tls",
+    "usetls": true,
+    "clientid": "nr-zC_lns",
+    "protocolVersion": "5",
+    "autoConnect": true,
+    "cleansession": true,
+    "keepalive": "60"
+  },
+  {
+    "id": "post",
+    "type": "coap in",
+    "z": "guard",
+    "name": "Meter POST",
+    "x": 120,
+    "y": 60,
+    "wires": [
+      [
+        "meter"
+      ]
+    ],
+    "method": "POST",
+    "server": "coap",
+    "url": "/meter"
+  },
+  {
+    "id": "observe",
+    "type": "coap request",
+    "z": "guard",
+    "name": "Observe meter (optional)",
+    "x": 130,
+    "y": 125,
+    "wires": [
+      [
+        "meter"
+      ]
+    ],
+    "method": "GET",
+    "observe": true,
+    "url": "coap://meter.local/meter"
+  },
+  {
+    "id": "meter",
+    "type": "function",
+    "z": "guard",
+    "name": "Validate meter",
+    "x": 385,
+    "y": 70,
+    "wires": [
+      [
+        "meterpub"
+      ],
+      [
+        "reply"
+      ]
+    ],
+    "func": "let v;\ntry { v=Buffer.isBuffer(msg.payload)||typeof msg.payload==='string'?JSON.parse(msg.payload.toString()):msg.payload; } catch {}\nconst ok=Number.isFinite(v?.pLoadReportedKw)&&v.pLoadReportedKw>=0;\nreturn [ok?{payload:JSON.stringify(v)}:null,msg.res?{...msg,statusCode:ok?'2.04':'4.00',payload:ok?'OK':'Invalid meter'}:null];",
+    "outputs": 2,
+    "libs": [],
+    "initialize": "",
+    "finalize": ""
+  },
+  {
+    "id": "meterpub",
+    "type": "mqtt out",
+    "z": "guard",
+    "name": "shams/zB/meter01/telemetry",
+    "x": 720,
+    "y": 60,
+    "wires": [],
+    "broker": "zB_gw",
+    "topic": "shams/zB/meter01/telemetry",
+    "qos": "0",
+    "retain": "false"
+  },
+  {
+    "id": "reply",
+    "type": "coap response",
+    "z": "guard",
+    "name": "CoAP response",
+    "x": 675,
+    "y": 120,
+    "wires": [],
+    "statusCode": "",
+    "contentFormat": "text/plain"
+  },
+  {
+    "id": "uplink",
+    "type": "http in",
+    "z": "guard",
+    "name": "LNS uplink",
+    "x": 115,
+    "y": 220,
+    "wires": [
+      [
+        "decode"
+      ]
+    ],
+    "method": "post",
+    "url": "/lorawan",
+    "upload": false
+  },
+  {
+    "id": "decode",
+    "type": "function",
+    "z": "guard",
+    "name": "Decode Cayenne LPP",
+    "x": 380,
+    "y": 220,
+    "wires": [
+      [
+        "pvpub"
+      ],
+      [
+        "response"
+      ]
+    ],
+    "func": "const token=env.get(\"LNS_TOKEN\");\nif(!token||msg.req.headers.authorization!==\"Bearer \"+token) return [null,{...msg,statusCode:403,payload:\"Forbidden\"}];\ntry {\n const b=Buffer.from(msg.payload.data,\"base64\"), p={};\n for(let i=0;i<b.length;){\n  const ch=b[i++],type=b[i++];\n  if(type===101 && ch===1){p.irradianceWm2=b.readUInt16BE(i);i+=2;}\n  else if(type===103 && ch===2){p.tPanelC=b.readInt16BE(i)/10;i+=2;}\n  else if(type===0 && ch===3){p.soilingIndex=b.readUInt8(i++)/255;}\n  else if(type===2){p[\"analog\"+ch]=b.readInt16BE(i)/100;i+=2;}\n  else throw Error(\"Unknown LPP field\");\n }\n if(!Object.keys(p).length) throw Error();\n return [{payload:JSON.stringify(p)},{...msg,statusCode:200,payload:p}];\n} catch {return [null,{...msg,statusCode:400,payload:\"Invalid LPP\"}];}",
+    "outputs": 2,
+    "libs": [],
+    "initialize": "",
+    "finalize": ""
+  },
+  {
+    "id": "pvpub",
+    "type": "mqtt out",
+    "z": "guard",
+    "name": "shams/zC/pv01/telemetry",
+    "x": 720,
+    "y": 200,
+    "wires": [],
+    "broker": "zC_lns",
+    "topic": "shams/zC/pv01/telemetry",
+    "qos": "0",
+    "retain": "false"
+  },
+  {
+    "id": "response",
+    "type": "http response",
+    "z": "guard",
+    "name": "LNS acknowledgement",
+    "x": 690,
+    "y": 260,
+    "wires": [],
+    "statusCode": ""
+  },
+  {
+    "id": "balance",
+    "type": "mqtt in",
+    "z": "guard",
+    "name": "Signed-in twin balance",
+    "x": 160,
+    "y": 360,
+    "wires": [
+      [
+        "rule"
+      ]
+    ],
+    "broker": "edge_nodered",
+    "topic": "shams/sys/twin/balance",
+    "datatype": "json",
+    "qos": "1"
+  },
+  {
+    "id": "rule",
+    "type": "function",
+    "z": "guard",
+    "name": "Conservation residual > 3\u03c3",
+    "x": 410,
+    "y": 360,
+    "wires": [
+      [
+        "alert"
+      ],
+      [
+        "disable"
+      ]
+    ],
+    "func": "const p=msg.payload;\nconst r=p.pPvKw+p.pBattKw-p.pLoadReportedKw-p.pLossKw;\nif(!Number.isFinite(r)) return;\nif(p.sampleId && context.get('last')===p.sampleId) return;\ncontext.set('last',p.sampleId);\nconst n=Math.abs(r)>.45?(context.get('n')||0)+1:0;\ncontext.set('n',n);\nif(n!==3 && !(p.physicsViolation && n===1 && p.violationDurationS>=3)) return;\nconst event={code:'PHYSICS_VIOLATION_SPOOF',severity:'critical',client:'zB_gw',residualKw:r,estimatedKw:p.pPvKw+p.pBattKw-p.pLossKw};\nreturn [{payload:JSON.stringify(event)},{payload:event,headers:{Authorization:'Bearer '+env.get('REVOCATION_TOKEN')}}];",
+    "outputs": 2,
+    "libs": [],
+    "initialize": "",
+    "finalize": ""
+  },
+  {
+    "id": "alert",
+    "type": "mqtt out",
+    "z": "guard",
+    "name": "shams/sys/security/events",
+    "x": 740,
+    "y": 340,
+    "wires": [],
+    "broker": "edge_nodered",
+    "topic": "shams/sys/security/events",
+    "qos": "1",
+    "retain": "false"
+  },
+  {
+    "id": "disable",
+    "type": "http request",
+    "z": "guard",
+    "name": "Dynsec disableClient webhook",
+    "x": 730,
+    "y": 410,
+    "wires": [
+      [
+        "audit"
+      ]
+    ],
+    "method": "POST",
+    "ret": "txt",
+    "url": "http://revoker:8080/disable/zB_gw"
+  },
+  {
+    "id": "audit",
+    "type": "function",
+    "z": "guard",
+    "name": "Check revocation",
+    "x": 1000,
+    "y": 410,
+    "wires": [
+      [
+        "log"
+      ]
+    ],
+    "func": "if(msg.statusCode!==200) node.error(\"Dynsec disableClient failed\");\nreturn {payload:msg.payload,statusCode:msg.statusCode};",
+    "outputs": 1,
+    "libs": [],
+    "initialize": "",
+    "finalize": ""
+  },
+  {
+    "id": "log",
+    "type": "debug",
+    "z": "guard",
+    "name": "Audit result",
+    "x": 1210,
+    "y": 410,
+    "wires": [],
+    "active": true,
+    "complete": "payload",
+    "console": true
+  }
+]

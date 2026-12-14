@@ -1,0 +1,68 @@
+# First run ./mosquitto/credentials.sh
+# Then docker compose --env-file mosquitto/.env up --build
+services:
+  provision:
+    build: ./mosquitto
+    env_file: ./mosquitto/.env
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -f /server/server.key ]; then
+          /app/generate_certs.sh /private
+          cp /private/ca.crt /public/
+          cp /private/server.crt /private/server.key /server/
+        fi
+        python3 /app/bootstrap.py /broker/dynamic-security.json
+        chown -R 1883:1883 /server /broker
+    volumes: [private:/private, server:/server, public:/public, broker:/broker]
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    depends_on:
+      provision: {condition: service_completed_successfully}
+    user: "1883:1883"
+    ports: ["127.0.0.1:8883:8883","127.0.0.1:8884:8884"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - server:/mosquitto/certs:ro
+      - broker:/mosquitto/data
+  revoker:
+    build: ./mosquitto
+    depends_on: [mosquitto]
+    user: "65534:65534"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?use --env-file mosquitto/.env}
+      REVOCATION_TOKEN: ${REVOCATION_TOKEN:?required}
+    volumes: [public:/certs:ro]
+  nodered:
+    build: ./nodered
+    depends_on: [mosquitto,revoker]
+    environment:
+      EDGE_NODERED_PASSWORD: ${EDGE_NODERED_PASSWORD:?required}
+      ZB_GW_PASSWORD: ${ZB_GW_PASSWORD:?required}
+      ZC_LNS_PASSWORD: ${ZC_LNS_PASSWORD:?required}
+      REVOCATION_TOKEN: ${REVOCATION_TOKEN:?required}
+      LNS_TOKEN: ${LNS_TOKEN:?required}
+    ports: ["127.0.0.1:1880:1880","127.0.0.1:5683:5683/udp"]
+    volumes: [public:/certs:ro]
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    depends_on: [mosquitto]
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      SHAMS_BROKER: mosquitto
+      TWIN_PASSWORD: ${TWIN_PASSWORD:?required}
+    volumes: [public:/certs:ro]
+  frontend:
+    image: node:22-alpine
+    working_dir: /ui
+    depends_on: [backend]
+    volumes: ["./frontend:/ui:ro","ui_modules:/ui/node_modules"]
+    environment: {SHAMS_BACKEND: "http://backend:8000"}
+    command: ["sh","-ec","npm ci && npm run dev -- --host 0.0.0.0 --strictPort"]
+    ports: ["127.0.0.1:5173:5173"]
+volumes:
+  broker: {}
+  private: {}
+  server: {}
+  public: {}
+  ui_modules: {}

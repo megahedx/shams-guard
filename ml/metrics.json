@@ -1,0 +1,101 @@
+{
+  "classes": [
+    "NORMAL",
+    "PV_SOILING",
+    "INVERTER_OVERHEAT",
+    "BATTERY_DEGRADATION",
+    "OVERLOAD_SHORT",
+    "SENSOR_FAULT"
+  ],
+  "accuracy": 0.9904761904761905,
+  "macroF1": 0.9904872303938775,
+  "perClass": {
+    "NORMAL": {
+      "precision": 0.9662921348314607,
+      "recall": 0.9828571428571429,
+      "f1": 0.9745042492917847
+    },
+    "PV_SOILING": {
+      "precision": 0.9943019943019943,
+      "recall": 0.9971428571428571,
+      "f1": 0.9957203994293866
+    },
+    "INVERTER_OVERHEAT": {
+      "precision": 0.9941860465116279,
+      "recall": 0.9771428571428571,
+      "f1": 0.9855907780979827
+    },
+    "BATTERY_DEGRADATION": {
+      "precision": 0.9943181818181818,
+      "recall": 1.0,
+      "f1": 0.9971509971509972
+    },
+    "OVERLOAD_SHORT": {
+      "precision": 0.9942363112391931,
+      "recall": 0.9857142857142858,
+      "f1": 0.9899569583931134
+    },
+    "SENSOR_FAULT": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "confusionMatrix": [
+    [
+      344,
+      1,
+      1,
+      2,
+      2,
+      0
+    ],
+    [
+      1,
+      349,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      7,
+      1,
+      342,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      350,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      1,
+      0,
+      345,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      350
+    ]
+  ],
+  "flashBytes": 796,
+  "ramBytes": 64,
+  "latencyUs": 0.17381573333333333,
+  "trainSamples": 6600,
+  "testSamples": 2100,
+  "split": "Train 20-34 C / 230-305 Ah. Test 35-41 C / 310-350 Ah. Independent plants, seed 411.",
+  "limitations": "Synthetic single faults only. R0 and dust assume calibrated estimates. Fault magnitudes overlap little. No field validation. Flash and RAM estimates exclude runtime. Latency measured on host via ctypes including call overhead, not ESP32."
+}

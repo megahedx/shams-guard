@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "author": "SHAMS-Guard Team (AI 411 — Delta University)",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_batt_v",
+      "top": -145,
+      "left": -190,
+      "attrs": { "value": "82" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_batt_i",
+      "top": -35,
+      "left": -190,
+      "attrs": { "value": "62" }
+    },
+    {
+      "type": "wokwi-ntc-temperature-sensor",
+      "id": "ntc_inv",
+      "top": 80,
+      "left": -215,
+      "attrs": { "temperature": "42" }
+    },
+    {
+      "type": "wokwi-photoresistor-sensor",
+      "id": "ldr_pv",
+      "top": 170,
+      "left": -215,
+      "attrs": { "lux": "650" }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht_amb",
+      "top": -155,
+      "left": 185,
+      "attrs": { "temperature": "27.5", "humidity": "58" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_estop",
+      "top": 240,
+      "left": -120,
+      "attrs": { "color": "red", "label": "E-STOP" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_load",
+      "top": -40,
+      "left": 210,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_chg",
+      "top": 60,
+      "left": 210,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_fan",
+      "top": 175,
+      "left": 230,
+      "attrs": { "color": "cyan", "label": "FAN PWM" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_fan",
+      "top": 210,
+      "left": 175,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz_alarm",
+      "top": 235,
+      "left": 225,
+      "attrs": { "volume": "0.5" }
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": -160,
+      "left": -15,
+      "attrs": { "i2cAddress": "0x3c" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "pot_batt_v:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_batt_v:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot_batt_v:SIG", "esp:34", "orange", [ "v0" ] ],
+
+    [ "pot_batt_i:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_batt_i:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot_batt_i:SIG", "esp:35", "yellow", [ "v0" ] ],
+
+    [ "ntc_inv:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "ntc_inv:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "ntc_inv:OUT", "esp:32", "purple", [ "v0" ] ],
+
+    [ "ldr_pv:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "ldr_pv:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "ldr_pv:AO", "esp:33", "green", [ "v0" ] ],
+
+    [ "dht_amb:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "dht_amb:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "dht_amb:SDA", "esp:4", "blue", [ "v0" ] ],
+
+    [ "btn_estop:1.l", "esp:14", "magenta", [ "v0" ] ],
+    [ "btn_estop:2.l", "esp:GND.1", "black", [ "v0" ] ],
+
+    [ "relay_load:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay_load:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay_load:IN", "esp:26", "limegreen", [ "v0" ] ],
+
+    [ "relay_chg:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay_chg:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay_chg:IN", "esp:27", "gold", [ "v0" ] ],
+
+    [ "esp:25", "r_fan:1", "cyan", [ "v0" ] ],
+    [ "r_fan:2", "led_fan:A", "cyan", [ "v0" ] ],
+    [ "led_fan:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "bz_alarm:1", "esp:13", "brown", [ "v0" ] ],
+    [ "bz_alarm:2", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "oled:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "oled:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "oled:SDA", "esp:21", "white", [ "v0" ] ],
+    [ "oled:SCL", "esp:22", "gray", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

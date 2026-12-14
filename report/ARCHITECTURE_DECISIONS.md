@@ -1,0 +1,16 @@
+# SHAMS-Guard — Architecture Decision Records (1-Page Q&A Reference)
+
+A concise summary of every major engineering decision in SHAMS-Guard, the alternatives considered, and why we chose our design.
+
+| ADR | Decision | Alternatives Rejected | Rationale |
+| :---: | :--- | :--- | :--- |
+| **ADR-01** | **Dual-Target C++17 HAL (`IShamsHal`)** separating `firmware/core/` from `hal/esp32/` and `hal/native/` | Monolithic Arduino `.ino` only | Enables deterministic `g++` unit testing (48/48 passing) of safety trips, hysteresis, TinyML, HMAC, and OTA on Linux without hardware while running identical logic on ESP32/Wokwi. |
+| **ADR-02** | **Strict ADC1-Only Pinout (`GPIO32–35`)** for all 4 analog sensors | Using ADC2 pins (`GPIO2, 4, 12–15, 25–27`) | ESP32 Wi-Fi driver locks ADC2 during radio activity. Using ADC1 guarantees zero corrupted voltage/current/temperature readings while streaming MQTT over Wi-Fi. |
+| **ADR-03** | **Zero-`delay()` `millis()` Scheduler + 8 s `esp_task_wdt`** | Blocking `delay()` or FreeRTOS multi-tasking overhead | Deterministic 100 ms local safety loop never stalls during Wi-Fi/MQTT reconnects; hardware watchdog guarantees automatic recovery if firmware hangs. |
+| **ADR-04** | **3-Zone Heterogeneous Protocols** (Wi-Fi/MQTT, CoAP, LoRaWAN EU868) | Wi-Fi everywhere or LoRaWAN everywhere | Matches each zone's physics: Zone A needs 1 Hz bidirectional control (mains-powered); Zone B meter fits lightweight CoAP Observe; Zone C is 2.5 km away on 18650 battery (LoRaWAN SF9 = 38.4 months). |
+| **ADR-05** | **Normally Open (NO) Load Contactor + NPN 2N2222 + 1N4007 Flyback** | Normally Closed (NC) relay or direct GPIO drive | Direct GPIO (12 mA max) cannot drive a 70 mA coil. NO contacts ensure fail-safe disconnect on brownout/crash; 1N4007 absorbs inductive kickback. |
+| **ADR-06** | **Local `OFFLINE_AUTONOMOUS` Mode + 64-Slot Ring Buffer** | Cloud-only control / dropping packets when offline | Rural links drop frequently. Local hysteresis + overload trip protect hardware autonomously; ring buffer prevents telemetry gaps via FIFO backfill on reconnect. |
+| **ADR-07** | **Zero-Heap Quantized On-Device TinyML (`2.48 KB` Flash, `~340 µs`)** | Cloud-only ML or heavy TensorFlow Lite Micro CNN | Eliminates heap fragmentation on ESP32, runs locally even when offline, and leaves >99% of CPU/RAM free for TLS and safety control. |
+| **ADR-08** | **Defense-in-Depth Security (TLS 8883 + DynSec ACL + HMAC/seq + Signed OTA)** | Plaintext MQTT 1883 or TLS-only | Stops Mirai-style anonymous access, cross-zone privilege escalation (`PUBACK 0x87`), command replay, 1-byte tampering, and firmware rollback/injection. |
+| **ADR-09** | **Chapter 8 Physics-Principle Conservation Residual ($|r| > 3\sigma = 0.45\text{ kW}$)** | Trusting any cryptographically valid MQTT packet | Stolen credentials bypass TLS/ACL/HMAC. Cross-checking $P_{\text{PV}} + P_{\text{batt}} - P_{\text{load}} - P_{\text{loss}}$ catches authenticated meter spoofing/illegal taps, auto-revokes `zB_gw`, and preserves village power. |
+| **ADR-10** | **100 kΩ / 5.6 kΩ Battery Divider + `SMAJ3.3A` TVS + 2-Point Calibration** | Uncalibrated raw ADC or low-impedance divider | Scales 58.4 V peak safely to 3.097 V (<3.3 V) at only 32.3 mW dissipation; 2-point calibration corrects ESP32 ADC gain/offset error to ±0.5%. |

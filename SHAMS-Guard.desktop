@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Launch SHAMS-Guard
+Comment=Start SHAMS-Guard backend, web console, Wokwi hardware, and report
+Exec=bash -c 'cd "/home/amr/Downloads/semester 1/iot/shams-guard" && ./LAUNCH_LINUX_MAC.sh'
+Terminal=true
+Icon=utilities-terminal
